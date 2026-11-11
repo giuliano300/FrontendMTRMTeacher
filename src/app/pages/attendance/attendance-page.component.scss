@@ -13,3 +13,5 @@ header{display:flex;justify-content:space-between;align-items:end;margin-bottom:
 :host .hero button { color: #fff; font: 500 13px var(--font-ui); }
 :host .hero button:hover { background:var(--brand-hover); }
 .row select:focus-visible, .row input:focus-visible, .record-button:focus-visible { outline:3px solid #c8909b; outline-offset:2px; }
+ .attendance-detail { display:flex; flex-direction:column; align-items:flex-start; gap:7px; }
+ .attendance-detail small { color:var(--muted); font-size:13px; }

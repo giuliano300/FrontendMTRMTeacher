@@ -24,6 +24,7 @@ export class GuidePageComponent {
     "intro": "Keep the training office informed of the session's progress.",
     "steps": [
       "Open My sessions and check the course, dates and venue.",
+      "Review the course type, MQF Level, ECTS and Course Duration. These details are managed by the training office; programme duration is separate from the scheduled dates.",
       "Choose Start session when teaching begins and review the confirmation.",
       "Record attendance for all learners, then choose Mark completed and confirm."
     ],
@@ -37,7 +38,7 @@ export class GuidePageComponent {
     "intro": "Use the attendance register for each assigned session.",
     "steps": [
       "Open Attendance and select the session.",
-      "Choose Record beside a learner. Select Present, Absent, Excused or Registered and add any relevant notes.",
+      "Choose Record beside a learner. Select Present, Absent, Excused or Registered, then In person or At home. Add any relevant notes. No signature is collected; this is one record per session, not a daily register.",
       "Save attendance for each learner. Registered means attendance has not yet been confirmed."
     ],
     "note": "Learner personal details cannot be edited here. If an issued certificate blocks an attendance correction, contact the training office.",

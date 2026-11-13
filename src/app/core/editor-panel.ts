@@ -1,6 +1,6 @@
 type DialogIcon = 'teacher' | 'course' | 'venue' | 'organisation' | 'archive' | 'person';
 type Field = {
-  name: string; label: string; value?: unknown; type?: 'text' | 'email' | 'tel' | 'number' | 'textarea' | 'select' | 'password' | 'date' | 'datetime-local' | 'file';
+  name: string; label: string; value?: unknown; type?: 'text' | 'email' | 'tel' | 'number' | 'textarea' | 'select' | 'password' | 'date' | 'time' | 'datetime-local' | 'file';
   accept?: string;
   required?: boolean; full?: boolean; placeholder?: string; hint?: string; min?: number;
   options?: { value: string | number; label: string }[];

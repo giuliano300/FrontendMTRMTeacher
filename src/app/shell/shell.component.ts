@@ -4,13 +4,14 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } fro
 import { filter } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { WorkspaceToolsComponent } from './workspace-tools.component';
+import { WorkspaceLoaderComponent } from './workspace-loader.component';
 import { AuthService } from '../core/auth.service';
 import { UiIconComponent } from '../ui-icon.component';
 
 @Component({
   selector: 'app-shell',
   standalone: true,
-  imports: [CommonModule, RouterLink, RouterLinkActive, RouterOutlet, UiIconComponent, WorkspaceToolsComponent],
+  imports: [CommonModule, RouterLink, RouterLinkActive, RouterOutlet, UiIconComponent, WorkspaceToolsComponent, WorkspaceLoaderComponent],
   templateUrl: './shell.component.html',
   styleUrl: './shell.component.scss'
 })

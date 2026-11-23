@@ -36,7 +36,24 @@ export class AttendancePageComponent {
  tone(session:any,date:string){const s=this.summary(session,date);return !s?'pending':s.absent?'absent':s.recorded>=session.attendees&&s.present===s.recorded?'present':'partial';}
  selectDay(cell:Cell){this.selectedDate=cell.date;if(cell.events.length)this.open(cell.events[0],cell.date);}
  async open(session:any,date=this.selectedDate){this.selectedDate=date;this.selectedSession=String(session.id);this.register=null;this.registerError='';if(!this.panel.nativeElement.open)this.panel.nativeElement.showModal();await this.loadRegister();}
- close(){this.panel.nativeElement.close();++this.registerRequest;}
+ private backdropPressed = false;
+ private isOutsidePanel(event: MouseEvent): boolean {
+  const panel = this.panel.nativeElement;
+  const rect = panel.getBoundingClientRect();
+  return event.target === panel && (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom);
+ }
+ backdropDown(event: PointerEvent) { this.backdropPressed = this.isOutsidePanel(event); }
+ backdropClick(event: MouseEvent) {
+  if (this.backdropPressed && this.isOutsidePanel(event)) this.close();
+  this.backdropPressed = false;
+ }
+ cancelPanel(event: Event) { event.preventDefault(); this.close(); }
+ close(){
+  if (this.certificateBusy) return;
+  this.panel.nativeElement.close();
+  ++this.registerRequest;
+  this.registerLoading = false;
+ }
  async loadRegister(){const ticket=++this.registerRequest;this.registerLoading=true;this.registerError='';try{const r=await firstValueFrom(this.api.get<any>(`/training/sessions/${this.selectedSession}/daily-attendance`));if(ticket===this.registerRequest)this.register=r;}catch{if(ticket===this.registerRequest){this.register=null;this.registerError='The daily register could not be loaded. Please retry.';}}finally{if(ticket===this.registerRequest)this.registerLoading=false;}}
  entry(item:any){return item.days.find((d:any)=>d.date===this.selectedDate);}
  certificateMessage(item:any){return item.certificateIssued?'Certificate issued':this.register?.session.status!=='Completed'?'Complete the session to issue certificates':!item.canIssueCertificate?'Presence is required on every planned day':'Ready to certify';}

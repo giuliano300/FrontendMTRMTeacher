@@ -1,3 +1,9 @@
+let navigationCheck: (() => Promise<boolean>) | undefined;
+
+export function confirmEditorNavigation(): boolean | Promise<boolean> {
+  return navigationCheck ? navigationCheck() : true;
+}
+
 type DialogIcon = 'teacher' | 'course' | 'venue' | 'organisation' | 'archive' | 'person';
 type Field = {
   name: string; label: string; value?: unknown; type?: 'text' | 'email' | 'tel' | 'number' | 'textarea' | 'select' | 'password' | 'date' | 'time' | 'datetime-local' | 'file';
@@ -76,10 +82,15 @@ export async function editPanel(options: {
   document.body.style.overflow = 'hidden';
   let busy = false, done = false;
   return new Promise<boolean>(resolve => {
+    let resolveNavigation: ((leave: boolean) => void) | undefined;
+    let navigationDecision: Promise<boolean> | undefined;
     const dirty = () => controls.some((control,index) => control.value !== initial[index]);
     const finish = (saved: boolean) => {
       if(done) return;
       done = true;
+      navigationCheck = undefined;
+      resolveNavigation?.(true);
+      resolveNavigation = undefined;
       events.abort();
       panel.close(); panel.remove();
       document.body.style.overflow = previousOverflow;
@@ -93,14 +104,31 @@ export async function editPanel(options: {
       panel.querySelector<HTMLButtonElement>('.editor-keep')!.focus();
     };
     close.addEventListener('click', requestClose, {signal:events.signal});
+    navigationCheck = () => {
+      if (busy) return Promise.resolve(false);
+      if (!dirty()) { finish(false); return Promise.resolve(true); }
+      if (!navigationDecision) {
+        navigationDecision = new Promise<boolean>(answer => { resolveNavigation = answer; });
+      }
+      requestClose();
+      return navigationDecision;
+    };
     cancel.addEventListener('click', requestClose, {signal:events.signal});
     panel.addEventListener('cancel', event => {event.preventDefault();requestClose();}, {signal:events.signal});
     panel.addEventListener('click', event => {
       const rect=panel.getBoundingClientRect();
       if(event.target===panel && (event.clientX<rect.left || event.clientX>rect.right || event.clientY<rect.top || event.clientY>rect.bottom)) requestClose();
     }, {signal:events.signal});
-    panel.querySelector('.editor-keep')!.addEventListener('click', () => {discard.hidden=true;controls[0]?.focus();}, {signal:events.signal});
-    panel.querySelector('.editor-discard-confirm')!.addEventListener('click', () => finish(false), {signal:events.signal});
+    panel.querySelector('.editor-keep')!.addEventListener('click', () => {
+      discard.hidden = true;
+      resolveNavigation?.(false);
+      resolveNavigation = undefined;
+      navigationDecision = undefined;
+      controls[0]?.focus();
+    }, {signal:events.signal});
+    panel.querySelector('.editor-discard-confirm')!.addEventListener('click', () => {
+      if (!busy) finish(false);
+    }, {signal:events.signal});
     window.addEventListener('beforeunload', event => {if(dirty()||busy){event.preventDefault();event.returnValue='';}}, {signal:events.signal});
     form.addEventListener('input', event => {
       status.textContent=dirty()?'Unsaved changes':'Changes are saved when you confirm.';

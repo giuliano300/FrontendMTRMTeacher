@@ -17,5 +17,5 @@ An administrator must enable Teachers > Portal access and set the teacher's pass
 npm run build
 ```
 
-The API URL is configured in src/app/core/auth.service.ts. See BackendMTRM/README.md for the shared-database architecture and release limitations.
+Development uses the local API on port 5158. Production builds replace src/environments/environment.ts and call https://mtrm-backend.waman.app/api; publish at https://mtrm-teacher.waman.app. See BackendMTRM/deployment/hosting/INSTALLATION.txt for IIS, CORS and server configuration.
 "# FrontendMTRMTeacher" 

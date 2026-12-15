@@ -20,16 +20,17 @@ export class AttendancePageComponent {
  key(date:Date){return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;}
  get monthLabel(){return this.month.toLocaleDateString('en-GB',{month:'long',year:'numeric'});}
  get visibleSessions(){return this.sessions.filter(s=>!this.filter||String(s.id)===this.filter);}
- get selectedEvents(){return this.visibleSessions.filter(s=>s.startsAt.slice(0,10)<=this.selectedDate&&s.endsAt.slice(0,10)>=this.selectedDate);}
+ get selectedEvents(){return this.visibleSessions.filter(s=>this.plannedDay(s,this.selectedDate));}
  get monthDays(){const prefix=this.key(this.month).slice(0,7);return this.days.filter(d=>d.date.startsWith(prefix)&&(!this.filter||String(d.sessionId)===this.filter));}
  get recorded(){return this.monthDays.reduce((n,d)=>n+d.recorded,0);}
  get present(){return this.monthDays.reduce((n,d)=>n+d.present,0);}
  get absent(){return this.monthDays.reduce((n,d)=>n+d.absent,0);}
- get activeSessions(){const start=this.key(this.month),end=this.key(new Date(this.month.getFullYear(),this.month.getMonth()+1,0));return this.visibleSessions.filter(s=>s.startsAt.slice(0,10)<=end&&s.endsAt.slice(0,10)>=start).length;}
+ get activeSessions(){const prefix=this.key(this.month).slice(0,7);return this.visibleSessions.filter(s=>s.days.some((d:any)=>d.date.startsWith(prefix))).length;}
  async ngOnInit(){try{this.api.get<{enabled:boolean}>('/certificates/delivery-settings').subscribe({next:r=>this.emailEnabled=r.enabled,error:()=>this.emailEnabled=false});await this.data.load();this.allSessions=this.data.dashboard.sessions;const id=this.route.snapshot.queryParamMap.get('session');const target=this.allSessions.find(s=>String(s.id)===id);if(target){this.filter=String(target.id);this.month=new Date(target.startsAt.slice(0,7)+'-01T12:00:00');this.selectedDate=target.startsAt.slice(0,10);}await this.load();}catch{this.error='The calendar could not be loaded. Please retry.';}}
  async load(){const ticket=++this.request;this.loading=true;this.error='';const first=new Date(this.month);first.setDate(1-((first.getDay()+6)%7));const end=new Date(first);end.setDate(end.getDate()+41);
   try{const result=await firstValueFrom(this.api.get<any>(`/training/attendance-calendar?from=${this.key(first)}&to=${this.key(end)}`));if(ticket!==this.request)return;this.sessions=result.sessions;this.days=result.days;this.build();}catch{if(ticket===this.request){this.error='The calendar could not be loaded. Please retry.';this.cells=[];this.sessions=[];this.days=[];}}finally{if(ticket===this.request)this.loading=false;}}
- build(){const first=new Date(this.month);first.setDate(1-((first.getDay()+6)%7));this.cells=Array.from({length:42},(_,i)=>{const d=new Date(first);d.setDate(d.getDate()+i);const date=this.key(d);return{date,day:d.getDate(),outside:d.getMonth()!==this.month.getMonth(),today:date===this.today,events:this.visibleSessions.filter(s=>s.startsAt.slice(0,10)<=date&&s.endsAt.slice(0,10)>=date)};});}
+ plannedDay(session:any,date:string){return session.days.find((d:any)=>d.date===date);}
+ build(){const first=new Date(this.month);first.setDate(1-((first.getDay()+6)%7));this.cells=Array.from({length:42},(_,i)=>{const d=new Date(first);d.setDate(d.getDate()+i);const date=this.key(d);return{date,day:d.getDate(),outside:d.getMonth()!==this.month.getMonth(),today:date===this.today,events:this.visibleSessions.filter(s=>this.plannedDay(s,date))};});}
  async move(delta:number){this.month=new Date(this.month.getFullYear(),this.month.getMonth()+delta,1);this.selectedDate=this.key(this.month);await this.load();}
  async goToday(){this.month=new Date(new Date().getFullYear(),new Date().getMonth(),1);this.selectedDate=this.today;await this.load();}
  summary(session:any,date:string){return this.days.find(d=>d.sessionId===session.id&&d.date===date);}
@@ -74,14 +75,13 @@ export class AttendancePageComponent {
  }
  async downloadCertificate(item:any){if(this.certificateBusy||!item.certificateId)return;this.certificateBusy=true;this.registerError='';try{const blob=await firstValueFrom(this.api.download(`/certificates/${item.certificateId}/download`));const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=(item.certificateNumber||'MTRM-certificate')+'.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch{this.registerError='The certificate could not be downloaded. Please retry.';}finally{this.certificateBusy=false;}}
  initials(name:string){return name.split(' ').filter(Boolean).slice(0,2).map(n=>n[0]).join('');}
- async record(item:any){const row=this.entry(item),session=this.register.session,date=this.selectedDate;
-  const saved=await editPanel({title:row?'Edit daily attendance':'Record daily attendance',eyebrow:'Attendance · '+date,icon:'person',description:item.name+' · '+session.course,confirmText:'Save day',sections:[{title:'Daily attendance',fields:[
+ async record(item:any){const row=this.entry(item),session=this.register.session,date=this.selectedDate;const planned=this.plannedDay(session,date);if(!planned)return;
+  const saved=await editPanel({title:row?'Edit daily attendance':'Record daily attendance',eyebrow:'Attendance · '+date,icon:'person',description:item.name+' · '+session.course+' · '+this.modes[planned.mode],confirmText:'Save day',sections:[{title:'Daily attendance',fields:[
    {name:'attendance',label:'Attendance',type:'select',required:true,value:row?.attendance,options:Object.entries(this.labels).map(([value,label])=>({value,label}))},
-   {name:'attendanceMode',label:'Attendance mode',type:'select',required:true,value:row?.attendanceMode,options:[{value:1,label:'In person'},{value:2,label:'At home'}].filter(o=>o.value===1?session.inPersonDays!==0:session.homeBasedDays!==0)},
    {name:'checkIn',label:'Check-in',type:'time',value:row?.checkIn?.slice(0,5),hint:'Optional. Leave blank if no time is recorded.'},
    {name:'checkOut',label:'Check-out',type:'time',value:row?.checkOut?.slice(0,5),hint:'Optional. Times apply to present learners only.'},
    {name:'notes',label:'Notes',type:'textarea',value:row?.notes,full:true}
-  ]}],save:v=>firstValueFrom(this.api.put(`/training/sessions/${session.id}/enrollments/${item.id}/daily-attendance`,{date,attendance:+v['attendance'],attendanceMode:+v['attendanceMode'],checkIn:v['checkIn']?v['checkIn']+':00':null,checkOut:v['checkOut']?v['checkOut']+':00':null,notes:v['notes']||null}))});
+  ]}],save:v=>firstValueFrom(this.api.put(`/training/sessions/${session.id}/enrollments/${item.id}/daily-attendance`,{date,attendance:+v['attendance'],attendanceMode:planned.mode,checkIn:v['checkIn']?v['checkIn']+':00':null,checkOut:v['checkOut']?v['checkOut']+':00':null,notes:v['notes']||null}))});
   if(saved){this.message='Daily attendance saved for '+item.name+'.';await Promise.all([this.loadRegister(),this.load()]);}}
  async archive(item:any){const row=this.entry(item);if(!row)return;this.panel.nativeElement.close();try{const ok=await confirmAction({title:'Remove daily entry?',eyebrow:'Attendance · Review',icon:'alert',description:item.name+' · '+this.selectedDate,details:[{title:'Only this day',description:'This entry will be archived and the overall attendance recalculated. Other days and the worker record will not change.'}],confirmText:'Archive entry',action:()=>firstValueFrom(this.api.delete(`/training/sessions/${this.selectedSession}/enrollments/${item.id}/daily-attendance/${row.id}`))});if(ok)await Promise.all([this.loadRegister(),this.load()]);}finally{this.panel.nativeElement.showModal();}}
 }

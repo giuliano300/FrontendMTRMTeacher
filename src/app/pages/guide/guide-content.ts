@@ -68,6 +68,14 @@ export const TEACHER_GUIDE_SECTIONS:GuideSection[] = [
   'Contact the training office when a file is missing, incorrect or outdated.',
   'Teachers cannot upload, edit or archive learning materials.'
  ],note:'Do not redistribute resources outside the authorised training context.',url:'/materials',link:'Open course materials'},
+ {id:'communications',title:'Communicate with learners',intro:'Send private email communications only to learners enrolled in your assigned sessions.',steps:[
+  'Open Communications or choose Email beside a learner in the attendance register.',
+  'Select one of your sessions and the intended learners.',
+  'Choose a template, review the subject and write only training-related information.',
+  'Confirm the recipient count before sending; every learner receives a separate email.',
+  'Review Queued, Sent or Failed delivery status in communication history.',
+  'Contact the training office to correct an invalid worker email in WAMAN.'
+ ],note:'You cannot address external recipients, other teachers or learners outside your assigned sessions.',url:'/communications',link:'Open communications'},
  {id:'profile',title:'Profile and professional details',intro:'Keep permitted contact and qualification information current.',steps:[
   'Open My profile and review name, sign-in email, phone and qualifications.',
   'Choose Edit profile to update phone and qualifications.',

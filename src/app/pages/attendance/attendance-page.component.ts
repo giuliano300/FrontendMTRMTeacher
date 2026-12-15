@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, ElementRef, ViewChild, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { ApiService } from '../../core/api.service';
 import { TeacherDataService } from '../../core/teacher-data.service';
@@ -12,7 +12,7 @@ import { confirmAction } from '../../core/feedback-dialog';
 type Cell={date:string;day:number;outside:boolean;today:boolean;events:any[]};
 @Component({selector:'app-attendance-page',standalone:true,imports:[CommonModule,FormsModule,UiIconComponent],templateUrl:'./attendance-page.component.html',styleUrl:'./attendance-page.component.scss'})
 export class AttendancePageComponent {
- private api=inject(ApiService);private route=inject(ActivatedRoute);private data=inject(TeacherDataService);
+ private api=inject(ApiService);private route=inject(ActivatedRoute);private router=inject(Router);private data=inject(TeacherDataService);
  @ViewChild('dayPanel') panel!:ElementRef<HTMLDialogElement>;
  month=new Date(new Date().getFullYear(),new Date().getMonth(),1);today=this.key(new Date());selectedDate=this.today;
  cells:Cell[]=[];sessions:any[]=[];allSessions:any[]=[];days:any[]=[];filter='';loading=false;error='';message='';register:any=null;registerLoading=false;registerError='';selectedSession='';private request=0;private registerRequest=0;
@@ -75,6 +75,7 @@ export class AttendancePageComponent {
  }
  async downloadCertificate(item:any){if(this.certificateBusy||!item.certificateId)return;this.certificateBusy=true;this.registerError='';try{const blob=await firstValueFrom(this.api.download(`/certificates/${item.certificateId}/download`));const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=(item.certificateNumber||'MTRM-certificate')+'.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch{this.registerError='The certificate could not be downloaded. Please retry.';}finally{this.certificateBusy=false;}}
  initials(name:string){return name.split(' ').filter(Boolean).slice(0,2).map(n=>n[0]).join('');}
+ communicate(item:any){this.panel.nativeElement.close();void this.router.navigate(['/communications'],{queryParams:{session:this.selectedSession,worker:item.workerId}});}
  async record(item:any){const row=this.entry(item),session=this.register.session,date=this.selectedDate;const planned=this.plannedDay(session,date);if(!planned)return;
   const saved=await editPanel({title:row?'Edit daily attendance':'Record daily attendance',eyebrow:'Attendance · '+date,icon:'person',description:item.name+' · '+session.course+' · '+this.modes[planned.mode],confirmText:'Save day',sections:[{title:'Daily attendance',fields:[
    {name:'attendance',label:'Attendance',type:'select',required:true,value:row?.attendance,options:Object.entries(this.labels).map(([value,label])=>({value,label}))},

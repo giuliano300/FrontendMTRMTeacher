@@ -26,6 +26,7 @@ export class ShellComponent {
     { path: '/sessions', label: 'My sessions', icon: 'calendar' },
     { path: '/attendance', label: 'Attendance', icon: 'users' },
     { path: '/materials', label: 'Course materials', icon: 'reports' }
+    ,{ path: '/communications', label: 'Communications', icon: 'mail' }
   ];
 
   constructor() {

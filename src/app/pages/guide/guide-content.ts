@@ -72,8 +72,9 @@ export const TEACHER_GUIDE_SECTIONS:GuideSection[] = [
   'Open Communications or choose Email beside a learner in the attendance register.',
   'Select one of your sessions and the intended learners.',
   'Choose a template, review the subject and write only training-related information.',
+  'Optionally schedule delivery for later and attach the session calendar.',
   'Confirm the recipient count before sending; every learner receives a separate email.',
-  'Review Queued, Sent or Failed delivery status in communication history.',
+  'Review Scheduled, Queued, Sent or Failed delivery status and cancel your scheduled messages if needed.',
   'Contact the training office to correct an invalid worker email in WAMAN.'
  ],note:'You cannot address external recipients, other teachers or learners outside your assigned sessions.',url:'/communications',link:'Open communications'},
  {id:'profile',title:'Profile and professional details',intro:'Keep permitted contact and qualification information current.',steps:[

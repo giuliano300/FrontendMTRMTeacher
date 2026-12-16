@@ -55,6 +55,7 @@ export const TEACHER_GUIDE_SECTIONS:GuideSection[] = [
   'Complete the session and verify the learner has full required daily presence.',
   'Open the learner in Attendance and review the certificate action.',
   'Choose Generate certificate to create the PDF without email, or Generate & email after confirming the worker address.',
+  'Use Resend certificate when the learner reports that the first accepted email was not received.',
   'Download and inspect an existing PDF before sending when practical.',
   'Email accepted means the mail server accepted the request, not confirmed inbox delivery.',
   'Do not generate a duplicate when delivery is unconfirmed; contact the training office.',

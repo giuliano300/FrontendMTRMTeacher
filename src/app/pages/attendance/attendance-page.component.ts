@@ -60,8 +60,8 @@ export class AttendancePageComponent {
  certificateMessage(item:any){return item.certificateIssued?'Certificate issued':this.register?.session.status!=='Completed'?'Complete the session to issue certificates':!item.canIssueCertificate?'Presence is required on every planned day':'Ready to certify';}
  certificateBusy=false;
  emailEnabled=false;
- emailHint(item:any){return item.deliveryStatus==='Sent'?'Email accepted by the mail server':item.deliveryStatus==='Failed'?'Delivery unconfirmed — contact the training office':!item.email?'No email address in WAMAN':!this.emailEnabled?'Email delivery is unavailable':'Recipient: '+item.email;}
- canEmail(item:any){return this.emailEnabled&&!!item.email&&item.deliveryStatus!=='Sent'&&item.deliveryStatus!=='Failed';}
+ emailHint(item:any){return item.deliveryStatus==='Sent'?'Email accepted previously — resend remains available':item.deliveryStatus==='Failed'?'Previous delivery unconfirmed — retry remains available':!item.email?'No email address in WAMAN':!this.emailEnabled?'Email delivery is unavailable':'Recipient: '+item.email;}
+ canEmail(item:any){return this.emailEnabled&&!!item.email;}
  async issueCertificate(item:any,sendEmail=false){
   if(this.certificateBusy||(!item.certificateId&&!item.canIssueCertificate)||(sendEmail&&!this.canEmail(item)))return;
   this.certificateBusy=true;this.panel.nativeElement.close();let certificateId=item.certificateId;let sendAttempted=false;

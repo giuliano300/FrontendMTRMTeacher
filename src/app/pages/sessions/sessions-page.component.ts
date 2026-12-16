@@ -7,7 +7,7 @@ import { confirmAction,feedbackDialog } from '../../core/feedback-dialog';
 export class SessionsPageComponent {
  data=inject(TeacherDataService);pending=false;
  canStart(item:any){return ['Draft','Confirmed'].includes(item.status);}
- canComplete(item:any){return ['Draft','Confirmed','InProgress'].includes(item.status);}
+ canComplete(item:any){const last=[...(item.days||[])].sort((a:any,b:any)=>a.date.localeCompare(b.date)||a.endTime.localeCompare(b.endTime)).at(-1);return ['Draft','Confirmed','InProgress'].includes(item.status)&&!!last&&new Date(`${last.date}T${last.endTime}`).getTime()<=Date.now();}
  statusLabel(status:string){return status==='InProgress'?'In progress':status;}
  async ngOnInit(){await this.load();}
  async load(){try{await this.data.load();}catch{await feedbackDialog({title:'Sessions unavailable',eyebrow:'Teaching · My sessions',message:'Your schedule could not be loaded. Please refresh the page and try again.'});}}

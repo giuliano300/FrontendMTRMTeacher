@@ -30,6 +30,7 @@ export class AttendancePageComponent {
  async load(){const ticket=++this.request;this.loading=true;this.error='';const first=new Date(this.month);first.setDate(1-((first.getDay()+6)%7));const end=new Date(first);end.setDate(end.getDate()+41);
   try{const result=await firstValueFrom(this.api.get<any>(`/training/attendance-calendar?from=${this.key(first)}&to=${this.key(end)}`));if(ticket!==this.request)return;this.sessions=result.sessions;this.days=result.days;this.build();}catch{if(ticket===this.request){this.error='The calendar could not be loaded. Please retry.';this.cells=[];this.sessions=[];this.days=[];}}finally{if(ticket===this.request)this.loading=false;}}
  plannedDay(session:any,date:string){return session.days.find((d:any)=>d.date===date);}
+ canRecord(session:any,date:string){const day=this.plannedDay(session,date);return !!day&&new Date(`${day.date}T${day.startTime}`).getTime()<=Date.now();}
  build(){const first=new Date(this.month);first.setDate(1-((first.getDay()+6)%7));this.cells=Array.from({length:42},(_,i)=>{const d=new Date(first);d.setDate(d.getDate()+i);const date=this.key(d);return{date,day:d.getDate(),outside:d.getMonth()!==this.month.getMonth(),today:date===this.today,events:this.visibleSessions.filter(s=>this.plannedDay(s,date))};});}
  async move(delta:number){this.month=new Date(this.month.getFullYear(),this.month.getMonth()+delta,1);this.selectedDate=this.key(this.month);await this.load();}
  async goToday(){this.month=new Date(new Date().getFullYear(),new Date().getMonth(),1);this.selectedDate=this.today;await this.load();}
@@ -77,6 +78,7 @@ export class AttendancePageComponent {
  initials(name:string){return name.split(' ').filter(Boolean).slice(0,2).map(n=>n[0]).join('');}
  communicate(item:any){this.panel.nativeElement.close();void this.router.navigate(['/communications'],{queryParams:{session:this.selectedSession,worker:item.workerId}});}
  async record(item:any){const row=this.entry(item),session=this.register.session,date=this.selectedDate;const planned=this.plannedDay(session,date);if(!planned)return;
+  if(!this.canRecord(session,date)){this.registerError='Attendance can be recorded only after the planned training day has started.';return;}
   const saved=await editPanel({title:row?'Edit daily attendance':'Record daily attendance',eyebrow:'Attendance · '+date,icon:'person',description:item.name+' · '+session.course+' · '+this.modes[planned.mode],confirmText:'Save day',sections:[{title:'Daily attendance',fields:[
    {name:'attendance',label:'Attendance',type:'select',required:true,value:row?.attendance,options:Object.entries(this.labels).map(([value,label])=>({value,label}))},
    {name:'checkIn',label:'Check-in',type:'time',value:row?.checkIn?.slice(0,5),hint:'Optional. Leave blank if no time is recorded.'},

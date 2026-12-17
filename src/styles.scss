@@ -52,3 +52,5 @@ button { -webkit-tap-highlight-color: transparent; }
   }
 }
 .search-target-selected { outline:2px solid #a75a67; outline-offset:4px; scroll-margin-top:100px; }
+
+p.error, p[role="alert"], .editor-error, .notice.error { padding:13px 16px; border:1px solid #e8b8aa; border-left:4px solid #b94d38; border-radius:10px; background:#fff4f0; color:#8d3425; box-shadow:0 6px 18px rgba(114,45,34,.08); }

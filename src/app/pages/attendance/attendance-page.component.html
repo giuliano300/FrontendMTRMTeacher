@@ -236,13 +236,14 @@
           ><span *ngIf="!entry(item)">Ready for today's record</span>
           <div class="learner-actions">
             <button
+              class="email-action"
               (click)="communicate(item)"
               [attr.aria-label]="'Send communication to ' + item.name"
             >
               <ui-icon name="mail"></ui-icon>Email</button
             ><button
               class="archive-entry"
-              *ngIf="entry(item) && !item.certificateIssued"
+              *ngIf="entry(item) && !item.certificateIssued && register.session.status !== 'Completed'"
               (click)="archive(item)"
               [attr.aria-label]="'Archive daily entry for ' + item.name"
             >
@@ -260,6 +261,8 @@
               >{{
                 item.certificateIssued
                   ? "Certificate issued"
+                  : register.session.status === "Completed"
+                    ? "Session closed"
                   : entry(item)
                     ? "Edit day"
                     : "Record"

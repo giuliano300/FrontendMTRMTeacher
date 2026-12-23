@@ -26,13 +26,13 @@ export class AttendancePageComponent {
  get present(){return this.monthDays.reduce((n,d)=>n+d.present,0);}
  get absent(){return this.monthDays.reduce((n,d)=>n+d.absent,0);}
  get activeSessions(){const prefix=this.key(this.month).slice(0,7);return this.visibleSessions.filter(s=>(s.days??[]).some((d:any)=>this.dayKey(d).startsWith(prefix))).length;}
- async ngOnInit(){try{this.api.get<{enabled:boolean}>('/certificates/delivery-settings').subscribe({next:r=>this.emailEnabled=r.enabled,error:()=>this.emailEnabled=false});await this.data.load();this.allSessions=this.data.dashboard.sessions;const id=this.route.snapshot.queryParamMap.get('session');const target=this.allSessions.find(s=>String(s.id)===id);if(target){this.filter=String(target.id);const first=[...(target.days??[])].sort((a:any,b:any)=>this.dayKey(a).localeCompare(this.dayKey(b)))[0];const date=this.dayKey(first);if(date){this.month=new Date(date.slice(0,7)+'-01T12:00:00');this.selectedDate=date;}}await this.load();}catch{this.error='The calendar could not be loaded. Please retry.';}}
+ async ngOnInit(){try{await this.data.load();this.allSessions=this.data.dashboard.sessions;const id=this.route.snapshot.queryParamMap.get('session');const target=this.allSessions.find(s=>String(s.id)===id);if(target){this.filter=String(target.id);const first=[...(target.days??[])].sort((a:any,b:any)=>this.dayKey(a).localeCompare(this.dayKey(b)))[0];const date=this.dayKey(first);if(date){this.month=new Date(date.slice(0,7)+'-01T12:00:00');this.selectedDate=date;}}await this.load();}catch{this.error='The calendar could not be loaded. Please retry.';}}
  async load(){const ticket=++this.request;this.loading=true;this.error='';const first=new Date(this.month);first.setDate(1-((first.getDay()+6)%7));const end=new Date(first);end.setDate(end.getDate()+41);
   try{const result=await firstValueFrom(this.api.get<any>(`/training/attendance-calendar?from=${this.key(first)}&to=${this.key(end)}`));if(ticket!==this.request)return;this.sessions=result.sessions;this.days=result.days;this.build();}catch{if(ticket===this.request){this.error='The calendar could not be loaded. Please retry.';this.cells=[];this.sessions=[];this.days=[];}}finally{if(ticket===this.request)this.loading=false;}}
  private dayKey(day:any){return String(day?.date??day??'').slice(0,10);}
  plannedDay(session:any,date:string){return (session.days??[]).find((d:any)=>this.dayKey(d)===date);}
  async selectSession(){const target=this.allSessions.find(s=>String(s.id)===this.filter);if(!target){this.build();return;}const first=[...(target.days??[])].sort((a:any,b:any)=>this.dayKey(a).localeCompare(this.dayKey(b)))[0];const date=this.dayKey(first);if(!date){this.build();return;}this.month=new Date(date.slice(0,7)+'-01T12:00:00');this.selectedDate=date;await this.load();}
- canRecord(session:any,date:string){const day=this.plannedDay(session,date);return !!day&&new Date(`${day.date}T${day.startTime}`).getTime()<=Date.now();}
+ canRecord(session:any,date:string){const day=this.plannedDay(session,date);return session?.status!=='Completed'&&!!day&&new Date(`${day.date}T${day.startTime}`).getTime()<=Date.now();}
  build(){const first=new Date(this.month);first.setDate(1-((first.getDay()+6)%7));this.cells=Array.from({length:42},(_,i)=>{const d=new Date(first);d.setDate(d.getDate()+i);const date=this.key(d);return{date,day:d.getDate(),outside:d.getMonth()!==this.month.getMonth(),today:date===this.today,events:this.visibleSessions.filter(s=>this.plannedDay(s,date))};});}
  async move(delta:number){this.month=new Date(this.month.getFullYear(),this.month.getMonth()+delta,1);this.selectedDate=this.key(this.month);await this.load();}
  async goToday(){this.month=new Date(new Date().getFullYear(),new Date().getMonth(),1);this.selectedDate=this.today;await this.load();}
@@ -53,32 +53,13 @@ export class AttendancePageComponent {
  }
  cancelPanel(event: Event) { event.preventDefault(); this.close(); }
  close(){
-  if (this.certificateBusy) return;
   this.panel.nativeElement.close();
   ++this.registerRequest;
   this.registerLoading = false;
  }
  async loadRegister(){const ticket=++this.registerRequest;this.registerLoading=true;this.registerError='';try{const r=await firstValueFrom(this.api.get<any>(`/training/sessions/${this.selectedSession}/daily-attendance`));if(ticket===this.registerRequest)this.register=r;}catch{if(ticket===this.registerRequest){this.register=null;this.registerError='The daily register could not be loaded. Please retry.';}}finally{if(ticket===this.registerRequest)this.registerLoading=false;}}
  entry(item:any){return item.days.find((d:any)=>d.date===this.selectedDate);}
- certificateMessage(item:any){return item.certificateIssued?'Certificate issued':this.register?.session.status!=='Completed'?'Complete the session to issue certificates':!item.canIssueCertificate?'Presence is required on every planned day':'Ready to certify';}
- certificateBusy=false;
- emailEnabled=false;
- emailHint(item:any){return item.deliveryStatus==='Sent'?'Email accepted previously — resend remains available':item.deliveryStatus==='Failed'?'Previous delivery unconfirmed — retry remains available':!item.email?'No email address in WAMAN':!this.emailEnabled?'Email delivery is unavailable':'Recipient: '+item.email;}
- canEmail(item:any){return this.emailEnabled&&!!item.email;}
- async issueCertificate(item:any,sendEmail=false){
-  if(this.certificateBusy||(!item.certificateId&&!item.canIssueCertificate)||(sendEmail&&!this.canEmail(item)))return;
-  this.certificateBusy=true;this.panel.nativeElement.close();let certificateId=item.certificateId;let certificateNumber='';let sendAttempted=false;
-  const label=sendEmail?(certificateId?'Email certificate':'Generate & email'):'Generate certificate';
-  try{
-   if(!certificateId){const entered=await editPanel({title:'Certificate number',eyebrow:'Teaching · Certification',icon:'course',description:'Enter the unique certificate reference before creating this individual certificate.',confirmText:'Continue',sections:[{title:'Certificate details',fields:[{name:'number',label:'Certificate number',required:true,full:true,placeholder:'Enter the unique certificate number',hint:'Maximum 50 characters. A used number cannot be reused.'}]}],save:async v=>{certificateNumber=v['number'];}});if(!entered)return;}
-   const ok=await confirmAction({title:label+'?',eyebrow:'Teaching · Certificates',icon:'file',description:item.name+' · '+this.register.session.course,details:[{title:certificateId?'Existing certificate':'Certificate '+certificateNumber,description:certificateId?'The existing PDF will be attached. No duplicate certificate will be generated.':'A PDF certificate will be issued. Attendance will be protected from changes until an administrator archives the certificate.'},{title:sendEmail?'Send to '+item.email:'No email is sent',description:sendEmail?'The PDF will be emailed to the worker’s address registered in WAMAN. Mail server acceptance does not guarantee inbox delivery.':'You can download the PDF or email it separately after generation.'}],confirmText:label,action:async()=>{
-    if(sendAttempted)throw {error:{message:'An email request has already been attempted. Close this confirmation and check the updated delivery status before continuing.'}};
-    if(!certificateId){const result=await firstValueFrom(this.api.post<any>(`/certificates/issue/${item.id}`,{number:certificateNumber}));certificateId=result.id;}
-    if(sendEmail){sendAttempted=true;try{await firstValueFrom(this.api.post(`/certificates/${certificateId}/send`,{}));}catch(error:any){throw {error:{message:'The certificate is saved and available to download. '+(error?.error?.message||'Email delivery could not be confirmed. Contact the training office before retrying.')}};}}
-   }});if(ok)this.message=sendEmail?'Certificate email accepted by the mail server for '+item.name+'.':'Certificate generated for '+item.name+'.';
-  }finally{await this.loadRegister();this.certificateBusy=false;this.panel.nativeElement.showModal();}
- }
- async downloadCertificate(item:any){if(this.certificateBusy||!item.certificateId)return;this.certificateBusy=true;this.registerError='';try{const blob=await firstValueFrom(this.api.download(`/certificates/${item.certificateId}/download`));const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=(item.certificateNumber||'MTRM-certificate')+'.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch{this.registerError='The certificate could not be downloaded. Please retry.';}finally{this.certificateBusy=false;}}
+ certificateMessage(item:any){return item.certificateIssued?'Certificate issued by MTRM':this.register?.session.status!=='Completed'?'Complete the full register, then close the session':item.certificateEligible?'Ready for MTRM certification':'Not eligible for a certificate';}
  initials(name:string){return name.split(' ').filter(Boolean).slice(0,2).map(n=>n[0]).join('');}
  communicate(item:any){this.panel.nativeElement.close();void this.router.navigate(['/communications'],{queryParams:{session:this.selectedSession,worker:item.workerId}});}
  async record(item:any){const row=this.entry(item),session=this.register.session,date=this.selectedDate;const planned=this.plannedDay(session,date);if(!planned)return;

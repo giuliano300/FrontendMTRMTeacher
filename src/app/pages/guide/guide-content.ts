@@ -51,16 +51,15 @@ export const TEACHER_GUIDE_SECTIONS:GuideSection[] = [
   'Choose Mark completed and read the confirmation carefully.',
   'After completion, contact the training office for structural corrections rather than creating a second session.'
  ],note:'Completed status alone does not make a learner certificate-eligible; complete daily presence is also required.',url:'/sessions',link:'Open my sessions'},
- {id:'certificates',title:'Generate, download and email certificates',intro:'Teachers can act only for eligible learners in their assigned sessions.',steps:[
-  'Complete the session and verify the learner has full required daily presence.',
-  'Open the learner in Attendance and review the certificate action.',
-  'Enter the unique certificate number, then choose Generate certificate or Generate & email after confirming the worker address.',
-  'Use Resend certificate when the learner reports that the first accepted email was not received.',
-  'Download and inspect an existing PDF before sending when practical.',
-  'Email accepted means the mail server accepted the request, not confirmed inbox delivery.',
-  'Do not generate a duplicate when delivery is unconfirmed; contact the training office.',
-  'Certificate archival remains administrator-only.'
- ],note:'Certificate numbers are entered manually and cannot be reused. Issued certificates protect the attendance evidence used to create them.',url:'/attendance',link:'Open eligible learners'},
+ {id:'certificates',title:'Prepare learners for MTRM certification',intro:'Teachers confirm attendance and close the session; MTRM controls certificate issue and delivery.',steps:[
+  'Complete every expected day for every learner, including in-person and at-home activity.',
+  'Review which learners have full required presence and which do not.',
+  'Choose Mark completed only when the full register is accurate.',
+  'After completion, MTRM receives a notification that the session is ready for certification.',
+  'MTRM reviews each eligible learner, enters the unique certificate number and creates the PDF.',
+  'MTRM sends or resends the certificate to the worker and manages any delivery problem.',
+  'Contact the training office if attendance needs correction after the session is closed.'
+ ],note:'Teachers cannot create, download, send or archive certificates. Completion hands the controlled process to MTRM.',url:'/attendance',link:'Review learner outcomes'},
  {id:'materials',title:'Find and download course materials',intro:'Only resources shared for your assigned course or session are visible.',steps:[
   'Open Course materials or use header search.',
   'Check title, filename, file type, size and update date.',
@@ -93,13 +92,13 @@ export const TEACHER_GUIDE_SECTIONS:GuideSection[] = [
   'After each day: verify saved totals and resolve missing records while facts are fresh.',
   'At session end: review all expected days and learner outcomes.',
   'Complete the session only after the register is accurate.',
-  'Generate certificates only for eligible learners and investigate delivery separately.'
+  'After completion, leave certificate numbering, issue and delivery to MTRM.'
  ],note:'Do not postpone all register entry until after the course when daily facts may no longer be reliable.',url:'/dashboard',link:'Open dashboard'},
  {id:'troubleshooting',title:'Troubleshooting and support',intro:'Diagnose common issues without losing records or exposing credentials.',steps:[
   'No session: check My sessions and confirm the training office assigned your teacher record.',
   'No attendance date: confirm the selected month and session date range.',
   'Save blocked: read the message and check duration, delivery split, completion and certificate protection.',
-  'No certificate action: confirm session completion and full daily presence.',
+  'Certificate pending: confirm session completion, then ask MTRM to review the eligible learner.',
   'Material unavailable: record the title and session/course, then contact the training office.',
   'Slow login: record time, browser and whether the delay occurs before sign-in response or while Dashboard loads.',
   'Provide section, session ID, learner, selected date and exact error to support.',

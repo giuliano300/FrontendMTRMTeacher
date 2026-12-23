@@ -275,49 +275,7 @@
             ><ui-icon name="certificate"></ui-icon
             >{{ certificateMessage(item) }}</span
           >
-          <div class="certificate-actions">
-            <button
-              *ngIf="!item.certificateIssued"
-              (click)="issueCertificate(item)"
-              [disabled]="!item.canIssueCertificate || certificateBusy"
-              [attr.aria-label]="'Generate certificate for ' + item.name"
-            >
-              Generate certificate</button
-            ><button
-              *ngIf="item.certificateIssued"
-              (click)="downloadCertificate(item)"
-              [disabled]="certificateBusy"
-              [attr.aria-label]="'Download certificate for ' + item.name"
-            >
-              <ui-icon name="download"></ui-icon>Download PDF</button
-            ><button
-              class="email-certificate"
-              (click)="issueCertificate(item, true)"
-              [disabled]="
-                certificateBusy ||
-                !canEmail(item) ||
-                (!item.certificateIssued && !item.canIssueCertificate)
-              "
-              [attr.aria-label]="
-                (item.certificateIssued
-                  ? 'Email certificate to '
-                  : 'Generate and email certificate to ') + item.name
-              "
-            >
-              {{
-                item.certificateIssued
-                  ? item.deliveryStatus === "Sent"
-                    ? "Resend certificate"
-                    : "Email certificate"
-                  : "Generate & email"
-              }}
-            </button>
-          </div>
-          <small
-            class="certificate-email"
-            [class.delivered]="item.deliveryStatus === 'Sent'"
-            >{{ emailHint(item) }}</small
-          >
+          <small class="certificate-email">MTRM reviews eligibility, enters the certificate number and sends the final document.</small>
         </div>
       </article>
       <div class="empty-agenda" *ngIf="!register.attendees.length">
